@@ -392,8 +392,8 @@ console.log("Web mode ready — output appears in the console below.");
     monaco: 'python',
     ext: 'py',
     color: '#3776ab',
-    compiler: 'cpython-3.13.8',
-    version: '3.13.8',
+    compiler: 'cpython-3.13.18',
+    version: '3.13.18',
     template: templates.python,
   },
   {
@@ -622,4 +622,26 @@ export function isWebFiles(template: string | WebFiles): template is WebFiles {
 /** Storage slot key: one per language, or one per file for the web mode. */
 export function slotKey(id: string, file?: string): string {
   return file ? `${id}.${file}` : id
+}
+
+const EXTENSION_ALIASES: Record<string, { langId: string; webSlot?: 'html' | 'css' | 'js' }> = {
+  html: { langId: WEB_ID, webSlot: 'html' },
+  htm: { langId: WEB_ID, webSlot: 'html' },
+  css: { langId: WEB_ID, webSlot: 'css' },
+  cc: { langId: 'cpp' },
+  cxx: { langId: 'cpp' },
+  hpp: { langId: 'cpp' },
+  h: { langId: 'c' },
+}
+
+/** Resolve a filename (e.g. `Main.java`, `example.py`, `index.html`) to its language. */
+export function resolveLanguageForFilename(
+  filename: string,
+): { langId: string; webSlot?: 'html' | 'css' | 'js' } | null {
+  const dot = filename.lastIndexOf('.')
+  if (dot <= 0 || dot === filename.length - 1) return null
+  const ext = filename.slice(dot + 1).toLowerCase()
+  if (EXTENSION_ALIASES[ext]) return EXTENSION_ALIASES[ext]
+  const match = LANGUAGES.find((l) => l.ext.toLowerCase() === ext)
+  return match ? { langId: match.id } : null
 }

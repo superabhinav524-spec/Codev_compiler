@@ -43,18 +43,24 @@ export async function runCode(opts: {
   compiler: string
   code: string
   stdin?: string
+  codes?: Array<{ file: string; code: string }>
 }): Promise<RunResult> {
+  const payload: Record<string, unknown> = {
+    compiler: opts.compiler,
+    code: opts.code,
+    stdin: opts.stdin ?? '',
+    save: false,
+  }
+  if (opts.codes && opts.codes.length > 0) {
+    payload.codes = opts.codes
+  }
+
   let res: Response
   try {
     res = await fetch(EXECUTE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        compiler: opts.compiler,
-        code: opts.code,
-        stdin: opts.stdin ?? '',
-        save: false,
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
   } catch (err) {

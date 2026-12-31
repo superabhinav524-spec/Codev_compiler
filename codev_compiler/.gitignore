@@ -1,6 +1,7 @@
 node_modules
 dist
 .cache
+.netlify
 .playwright-mcp
 
 # test / QA artifacts
